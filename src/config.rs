@@ -29,8 +29,12 @@ api_key = ""
 # [profiles.claude]
 # kind = "anthropic"
 # base_url = "https://api.anthropic.com/v1"
-# model = "claude-haiku-4-5"
+# model = "claude-haiku-5-5"
 # api_key_env = "ANTHROPIC_API_KEY"
+# # or, after `ant auth login`:
+# # auth_cmd = "ant auth print-credentials --access-token"
+# effort = "low"        # low | medium | high
+# thinking = false      # true = slower but more careful
 
 # Optional: override what askbar detects about your system,
 # or add notes the model should know.
@@ -55,8 +59,16 @@ pub struct Profile {
     #[serde(default)]
     pub api_key: String,
     pub api_key_env: Option<String>,
+    /// Command that prints a bearer token (e.g. `ant auth print-credentials --access-token`).
+    pub auth_cmd: Option<String>,
     pub max_tokens: Option<u32>,
+    /// OpenAI-compatible only (the current Claude API version rejects it).
     pub temperature: Option<f32>,
+    /// Claude only: "low" (default) | "medium" | "high".
+    pub effort: Option<String>,
+    /// Claude only: let the model think before answering (slower). Default off.
+    #[serde(default)]
+    pub thinking: bool,
 }
 
 impl Profile {
@@ -229,8 +241,11 @@ mod tests {
             model: String::new(),
             api_key: "inline".into(),
             api_key_env: Some("ASKBAR_TEST_KEY".into()),
+            auth_cmd: None,
             max_tokens: None,
             temperature: None,
+            effort: None,
+            thinking: false,
         };
         assert_eq!(p.key(), "from-env");
     }
