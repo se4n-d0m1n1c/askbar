@@ -26,6 +26,18 @@ pub const ANTHROPIC_VERSION: &str = "2026-10-21";
 const DEFAULT_MAX_TOKENS: u32 = 1024;
 
 pub fn body(p: &Profile, system: &str, question: &str) -> Value {
+    let mut b = base_body(p, system, question);
+    if let (Some(extra), Some(obj)) = (&p.extra, b.as_object_mut()) {
+        for (k, v) in extra {
+            if let Ok(v) = serde_json::to_value(v) {
+                obj.insert(k.clone(), v);
+            }
+        }
+    }
+    b
+}
+
+fn base_body(p: &Profile, system: &str, question: &str) -> Value {
     let max_tokens = p.max_tokens.unwrap_or(DEFAULT_MAX_TOKENS);
     match p.kind {
         Kind::Openai => {
@@ -204,6 +216,7 @@ mod tests {
             temperature: Some(0.1),
             effort: None,
             thinking: false,
+            extra: None,
         }
     }
 
@@ -241,6 +254,16 @@ mod tests {
         let b = body(&p, "sys", "q");
         assert_eq!(b["thinking"]["type"], "adaptive");
         assert_eq!(b["output_config"]["effort"], "medium");
+    }
+
+    #[test]
+    fn extra_fields_are_merged_into_the_body() {
+        let mut p = prof(Kind::Openai);
+        p.extra = Some(toml::from_str("reasoning = { enabled = false }\nmax_tokens = 50").unwrap());
+        let b = body(&p, "sys", "q");
+        assert_eq!(b["reasoning"]["enabled"], false);
+        assert_eq!(b["max_tokens"], 50);
+        assert_eq!(b["model"], "m");
     }
 
     #[test]

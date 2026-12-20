@@ -69,6 +69,8 @@ pub struct Profile {
     /// Claude only: let the model think before answering (slower). Default off.
     #[serde(default)]
     pub thinking: bool,
+    /// Extra fields merged into the request body, e.g. `extra = { reasoning = { enabled = false } }`.
+    pub extra: Option<toml::Table>,
 }
 
 impl Profile {
@@ -246,6 +248,7 @@ mod tests {
             temperature: None,
             effort: None,
             thinking: false,
+            extra: None,
         };
         assert_eq!(p.key(), "from-env");
     }
