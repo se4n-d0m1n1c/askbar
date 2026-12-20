@@ -136,6 +136,9 @@ pub fn http_error(status: u16, body: &str) -> String {
         .ok()
         .and_then(|v| v.get("error").map(error_text).or_else(|| v.get("message").and_then(Value::as_str).map(str::to_string)))
         .unwrap_or_else(|| body.trim().chars().take(160).collect());
+    if msg.contains("credit balance is too low") {
+        return "no API credits".into();
+    }
     if msg.is_empty() { format!("HTTP {status}") } else { format!("{status}: {msg}") }
 }
 
@@ -299,5 +302,9 @@ mod tests {
         assert_eq!(http_error(401, r#"{"error":{"message":"invalid key"}}"#), "401: invalid key");
         assert_eq!(http_error(404, r#"{"error":"model not found"}"#), "404: model not found");
         assert_eq!(http_error(502, ""), "HTTP 502");
+        assert_eq!(
+            http_error(400, r#"{"error":{"message":"Your credit balance is too low to access the Anthropic API."}}"#),
+            "no API credits"
+        );
     }
 }

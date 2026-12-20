@@ -13,6 +13,8 @@ Made for "what's the command for…" moments. Written in Rust + GTK4, ~60–70 M
 | click a command | copy it |
 | `Esc` / click outside | hide |
 
+From a terminal: `askbar --ask "how do I extract a tar.gz"`
+
 ## Setup
 
 Edit `~/.config/askbar/config.toml` (created on first run). Any OpenAI-compatible
